@@ -25,4 +25,5 @@ form, footer {
 input { width: 100%; padding: 0 1rem; background: var(--panel); color: var(--text); border: 1px solid #75675a; }
 #toggle { min-height: 4rem; font-size: 1.25rem; }
 #toggle[aria-pressed="true"] { background: var(--panel); color: var(--text); border: 1px solid #75675a; }
-#rename { background: none; color: var(--muted); font-weight: 400; }
+footer div { display: flex; justify-content: center; gap: 1rem; }
+#rename, #remove { background: none; color: var(--muted); font-weight: 400; }

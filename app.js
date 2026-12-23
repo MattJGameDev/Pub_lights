@@ -1,7 +1,7 @@
 import {
   initializeApp, getAuth, signInAnonymously, connectAuthEmulator, getFirestore,
-  connectFirestoreEmulator, collection, doc, setDoc, onSnapshot, serverTimestamp,
-} from "./vendor/firebase.js";
+  connectFirestoreEmulator, collection, doc, setDoc, deleteDoc, onSnapshot, serverTimestamp,
+} from "./vendor/firebase.js?v=2";
 import { firebaseConfig, LIT_MESSAGE, LIGHT_HOURS } from "./config.js";
 
 const $ = (id) => document.getElementById(id);
@@ -76,6 +76,19 @@ $("rename").addEventListener("click", () => {
   $("name").value = me().name;
   render();
   $("name").focus();
+});
+
+$("remove").addEventListener("click", async () => {
+  if (!confirm("Remove your name and light from the list?")) return;
+  problem = "";
+  $("name").value = "";
+  try {
+    await deleteDoc(doc(db, "people", uid));
+  } catch (error) {
+    console.error(error);
+    problem = "Couldn't remove you. Please try again.";
+    render();
+  }
 });
 
 $("join").addEventListener("submit", (event) => {

@@ -77,6 +77,22 @@ try {
   assert.equal(await write(`http://localhost:8080/v1/${david.name}`, "Hacked"), 403);
   assert.equal(await write(`${DB}/${localId}`, "x".repeat(21)), 403);
   assert.equal(await write(`${DB}/${localId}`, "Chris"), 200);
+
+  // Remove me: only yourself, only after confirming, and you can rejoin.
+  const remove = (target) => fetch(target, {
+    method: "DELETE", headers: { authorization: `Bearer ${idToken}` } }).then((r) => r.status);
+  assert.equal(await remove(`http://localhost:8080/v1/${david.name}`), 403);
+  assert.equal(await remove(`${DB}/${localId}`), 200);
+  if (process.env.SHOT) await dave.screenshot({ path: process.env.SHOT });
+  dave.once("dialog", (d) => d.dismiss());
+  await dave.click("#remove");
+  assert.equal(await row(bob, "David").count(), 1);
+  dave.once("dialog", (d) => d.accept());
+  await dave.click("#remove");
+  await row(bob, "David").waitFor({ state: "detached" });
+  await dave.fill("#name", "Dave");
+  await dave.click("#join button");
+  await row(bob, "Dave").waitFor();
   console.log("All checks passed");
 } finally {
   await browser.close();
