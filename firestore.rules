@@ -1,0 +1,20 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /people/{uid} {
+      // Anyone using the app can see the lights.
+      allow read: if request.auth != null;
+      // You can only change your own name and light.
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'litAt'])
+        && request.resource.data.keys().hasAll(['name', 'litAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 20
+        && (request.resource.data.litAt == null
+          || request.resource.data.litAt == request.time
+          || (resource != null && request.resource.data.litAt == resource.data.litAt));
+    }
+  }
+}
