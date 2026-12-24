@@ -110,7 +110,8 @@ try {
   uid = (await signInAnonymously(auth)).user.uid;
   onSnapshot(collection(db, "people"), { includeMetadataChanges: true }, (snap) => {
     online = !snap.metadata.fromCache;
-    people = snap.docs.map((d) => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) }));
+    people = snap.docs.map((d) => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) }))
+      .filter((p) => p.name); // the name can be deleted by hand in the Firebase console
     render();
   }, fail);
   setInterval(render, 30_000); // puts out lights that have timed out

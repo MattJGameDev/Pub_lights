@@ -93,6 +93,17 @@ try {
   await dave.fill("#name", "Dave");
   await dave.click("#join button");
   await row(bob, "Dave").waitFor();
+
+  // If a name is deleted by hand in Firebase, the entry is hidden and its owner is asked again.
+  const daveDoc = (await (await fetch(DB, { headers: admin })).json()).documents
+    .find((d) => d.fields.name.stringValue === "Dave");
+  await fetch(`http://localhost:8080/v1/${daveDoc.name}`, {
+    method: "PATCH", headers: admin, body: JSON.stringify({ fields: { litAt: { nullValue: null } } }) });
+  await row(bob, "Dave").waitFor({ state: "detached" });
+  assert.equal(await bob.locator("li").count(), 1);
+  await dave.fill("#name", "Dave");
+  await dave.click("#join button");
+  await row(bob, "Dave").waitFor();
   console.log("All checks passed");
 } finally {
   await browser.close();
